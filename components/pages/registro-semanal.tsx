@@ -45,8 +45,8 @@ import {
   updateMachine,
   deleteMachine,
   createWeeklySnapshot,
-} from "@/lib/supabase/data-service"
-import type { Machine } from "@/lib/supabase/database.types"
+} from "@/lib/data/data-service"
+import type { Machine } from "@/lib/data/database.types"
 
 export function RegistroSemanal() {
   const [machines, setMachines] = useState<Machine[]>([])

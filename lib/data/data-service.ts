@@ -1,7 +1,7 @@
 "use server"
 
 import { query } from "@/lib/db"
-import type { Machine, WeeklyRecord, Stop, Settings } from "@/lib/supabase/database.types"
+import type { Machine, WeeklyRecord, Stop, Settings } from "@/lib/data/database.types"
 
 // ============ MACHINES ============
 export async function getMachines() {
@@ -120,7 +120,7 @@ export async function createParadaHistorico(record: Omit<ParadaHistorico, "id" |
 }
 
 // ============ WEEKLY RECORDS ============
-// Reproduz o "select *, machines(*)" do Supabase: cada linha ganha a propriedade `machines`.
+// Inclui os dados da máquina relacionada em cada registro semanal.
 export async function getWeeklyRecords() {
   const rows = await query<any>(
     `SELECT wr.*, to_jsonb(m.*) AS machines

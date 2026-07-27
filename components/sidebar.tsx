@@ -13,8 +13,8 @@ import {
   Wrench,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
-import { getSettings } from "@/lib/supabase/data-service"
-import type { Settings as SettingsType } from "@/lib/supabase/database.types"
+import { getSettings } from "@/lib/data/data-service"
+import type { Settings as SettingsType } from "@/lib/data/database.types"
 
 const navItems = [
   { id: "dashboard", label: "Painel de Controle", icon: LayoutDashboard },
