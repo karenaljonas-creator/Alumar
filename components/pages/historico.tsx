@@ -31,7 +31,7 @@ import {
   getWeeklySnapshots, 
   deleteWeeklySnapshot,
   type WeeklySnapshot 
-} from "@/lib/supabase/data-service"
+} from "@/lib/data/data-service"
 
 export function Historico() {
   const [snapshots, setSnapshots] = useState<WeeklySnapshot[]>([])

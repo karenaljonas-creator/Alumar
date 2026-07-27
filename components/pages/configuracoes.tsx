@@ -6,8 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Save, Building2, FileText, MapPin, Target, Loader2 } from "lucide-react"
-import { getMachines, getSettings, updateSettings, getRecordCounts } from "@/lib/supabase/data-service"
-import type { Machine, Settings } from "@/lib/supabase/database.types"
+import { getMachines, getSettings, updateSettings, getRecordCounts } from "@/lib/data/data-service"
+import type { Machine, Settings } from "@/lib/data/database.types"
 
 export function Configuracoes() {
   const [settings, setSettingsState] = useState<Settings | null>(null)

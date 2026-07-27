@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from "react"
 import { Loader2, TrendingUp, AlertTriangle, CheckCircle2, XCircle, FileCheck } from "lucide-react"
-import { getMachines, getSettings, getWeeklySnapshots } from "@/lib/supabase/data-service"
-import type { Machine, Settings as SettingsType } from "@/lib/supabase/database.types"
-import type { WeeklySnapshot } from "@/lib/supabase/data-service"
+import { getMachines, getSettings, getWeeklySnapshots } from "@/lib/data/data-service"
+import type { Machine, Settings as SettingsType } from "@/lib/data/database.types"
+import type { WeeklySnapshot } from "@/lib/data/data-service"
 
 export function Dashboard() {
   const [machines, setMachines] = useState<Machine[]>([])

@@ -40,8 +40,8 @@ import {
   bulkInsertPreventiveMaintenances,
   clearPreventiveMaintenances,
   type PreventiveMaintenance,
-} from "@/lib/supabase/data-service"
-import type { Machine } from "@/lib/supabase/database.types"
+} from "@/lib/data/data-service"
+import type { Machine } from "@/lib/data/database.types"
 
 const MONTHS = [
   { value: 1, label: "Jan", full: "Janeiro" },

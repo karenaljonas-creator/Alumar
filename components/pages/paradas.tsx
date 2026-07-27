@@ -48,8 +48,8 @@ import {
   getParadasHistorico,
   createParadaHistorico,
   type ParadaHistorico,
-} from "@/lib/supabase/data-service"
-import type { Machine } from "@/lib/supabase/database.types"
+} from "@/lib/data/data-service"
+import type { Machine } from "@/lib/data/database.types"
 
 const CATEGORIAS = [
   "Aguardando Peça",

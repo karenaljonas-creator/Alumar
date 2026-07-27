@@ -40,8 +40,8 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Search, Plus, Pencil, Trash2, Filter, Loader2 } from "lucide-react"
 import { toast } from "@/hooks/use-toast"
-import { getMachines, createMachine, updateMachine, deleteMachine } from "@/lib/supabase/data-service"
-import type { Machine } from "@/lib/supabase/database.types"
+import { getMachines, createMachine, updateMachine, deleteMachine } from "@/lib/data/data-service"
+import type { Machine } from "@/lib/data/database.types"
 
 export function GerenciarMaquinas() {
   const [machines, setMachines] = useState<Machine[]>([])
