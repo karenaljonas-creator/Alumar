@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -27,10 +27,13 @@ import {
 } from "lucide-react"
 import { format } from "date-fns"
 import { ptBR } from "date-fns/locale"
-import { 
-  getWeeklySnapshots, 
+import { toast } from "sonner"
+import {
+  getWeeklySnapshots,
   deleteWeeklySnapshot,
-  type WeeklySnapshot 
+  importWeeklySnapshots,
+  type ImportedWeeklySnapshot,
+  type WeeklySnapshot,
 } from "@/lib/data/data-service"
 
 export function Historico() {
@@ -41,6 +44,8 @@ export function Historico() {
   const [filterContrato, setFilterContrato] = useState("all")
   const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set())
   const [deleting, setDeleting] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
+  const fileInputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     loadSnapshots()
@@ -88,6 +93,65 @@ export function Historico() {
     }
   }
 
+  const handleImport = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0]
+    event.target.value = ""
+    if (!file) return
+
+    setImporting(true)
+    try {
+      const XLSX = await import("xlsx")
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true })
+      const sheet = workbook.Sheets[workbook.SheetNames[0]]
+      if (!sheet) throw new Error("A planilha não possui uma aba válida.")
+
+      const rows = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: "" })
+      const normalize = (value: string) =>
+        value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]/g, "")
+      const valueFor = (row: Record<string, unknown>, names: string[]) => {
+        const entry = Object.entries(row).find(([key]) => names.includes(normalize(key)))
+        return entry?.[1]
+      }
+      const numberFor = (value: unknown) => {
+        if (typeof value === "number") return value
+        const parsed = Number(String(value ?? "").replace("%", "").replace(",", "."))
+        return Number.isFinite(parsed) ? parsed : 0
+      }
+      const dateFor = (value: unknown) => {
+        if (value instanceof Date) return value.toISOString().slice(0, 10)
+        const text = String(value ?? "").trim()
+        const brDate = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+        if (brDate) return `${brDate[3]}-${brDate[2].padStart(2, "0")}-${brDate[1].padStart(2, "0")}`
+        const date = new Date(text)
+        if (Number.isNaN(date.getTime())) throw new Error(`Data inválida: ${text || "vazia"}`)
+        return date.toISOString().slice(0, 10)
+      }
+
+      const records: ImportedWeeklySnapshot[] = rows.map((row, index) => {
+        const weekCode = String(valueFor(row, ["semana", "week", "weekcode", "codigodasemana"]) ?? "").trim()
+        if (!weekCode) throw new Error(`A linha ${index + 2} não possui a coluna Semana.`)
+        return {
+          week_code: weekCode,
+          week_date: dateFor(valueFor(row, ["data", "date", "weekdate", "datadasemana"])),
+          total: numberFor(valueFor(row, ["total", "totalmaquinas", "totaldemaquinas"])),
+          operacionais: numberFor(valueFor(row, ["operacionais", "operacional", "operando"])),
+          paradas: numberFor(valueFor(row, ["paradas", "parada", "parados"])),
+          manutencao: numberFor(valueFor(row, ["manutencao", "manutencoes", "desativadas", "desativados"])),
+          disponibilidade: numberFor(valueFor(row, ["disponibilidade", "disponibilidadepercentual", "percentualdisponibilidade"])),
+        }
+      })
+
+      if (records.length === 0) throw new Error("A planilha está vazia.")
+      await importWeeklySnapshots(records)
+      await loadSnapshots()
+      toast.success(`${records.length} registro(s) importado(s) com sucesso.`)
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível importar a planilha.")
+    } finally {
+      setImporting(false)
+    }
+  }
+
   const formatDate = (dateStr: string) => {
     try {
       return format(new Date(dateStr), "dd/MM/yyyy", { locale: ptBR })
@@ -114,9 +178,22 @@ export function Historico() {
             Visualize a evolução completa semana a semana de todas as máquinas
           </p>
         </div>
-        <Button variant="outline" disabled className="flex-shrink-0">
-          <Upload className="mr-2 h-4 w-4" />
-          Importar Histórico
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".xlsx,.xls,.csv"
+          className="sr-only"
+          onChange={handleImport}
+          aria-label="Selecionar planilha do histórico"
+        />
+        <Button
+          variant="outline"
+          className="flex-shrink-0"
+          onClick={() => fileInputRef.current?.click()}
+          disabled={importing}
+        >
+          {importing ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+          {importing ? "Importando..." : "Importar Histórico"}
         </Button>
       </div>
 

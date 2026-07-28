@@ -367,6 +367,41 @@ export async function createWeeklySnapshot(machines: Machine[]) {
   return rows[0]
 }
 
+export interface ImportedWeeklySnapshot {
+  week_code: string
+  week_date: string
+  total: number
+  operacionais: number
+  paradas: number
+  manutencao: number
+  disponibilidade: number
+}
+
+export async function importWeeklySnapshots(records: ImportedWeeklySnapshot[]) {
+  if (records.length === 0) return []
+
+  const imported: WeeklySnapshot[] = []
+  for (const record of records) {
+    const rows = await query<WeeklySnapshot>(
+      `INSERT INTO weekly_snapshots
+        (week, snapshot, week_code, week_date, total, operacionais, paradas, manutencao, disponibilidade, machine_details)
+       VALUES ($1, '[]'::jsonb, $1, $2, $3, $4, $5, $6, $7, '[]'::jsonb)
+       RETURNING *`,
+      [
+        record.week_code,
+        record.week_date,
+        record.total,
+        record.operacionais,
+        record.paradas,
+        record.manutencao,
+        record.disponibilidade,
+      ],
+    )
+    imported.push(rows[0])
+  }
+  return imported
+}
+
 export async function deleteWeeklySnapshot(id: string) {
   await query(`DELETE FROM weekly_snapshots WHERE id = $1`, [id])
 }
